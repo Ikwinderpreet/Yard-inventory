@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yard Inventory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e1e4ea;--ac:#1f6feb;--acx:#fff;--ld:#d97706;--em:#16a34a;--off:#98a2b3;--dn:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c3441;--ac:#4c8dff;--acx:#06101f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 12px 8px;border-bottom:1px solid var(--bd)}
+h1{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.d{color:var(--dn)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:1;white-space:nowrap;text-align:center;padding:8px 6px;font-size:14px}
+.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+#q{margin-top:8px}.yb{display:flex;gap:6px;margin-bottom:8px}.yb select{flex:1;font-weight:600}
+main{padding:10px 12px 90px;max-width:640px;margin:0 auto}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.it .m{flex:1;min-width:0}.no{font-weight:700;font-size:17px}
+.sub{color:var(--mut);font-size:13px;margin-top:2px;word-break:break-word}
+.tg{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.Loaded{color:var(--ld)}.Empty{color:var(--em)}.Unlisted{color:var(--off)}.On{color:var(--ac)}.Off{color:var(--off)}
+.emp{text-align:center;color:var(--mut);padding:40px 10px}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;line-height:1;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.sh h2{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1;padding:12px}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:50vh;overflow:auto}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:14px;z-index:40;display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Yard Inventory <span><button id="bx">Export</button></span></h1>
+<div class="yb"><select id="yd"></select><button id="ym">Manage</button></div>
+<div class="tabs" id="tabs"></div>
+<input id="q" type="search" placeholder="Search number, status, notes…">
+</header>
+<main id="list"></main>
+<button id="fab" class="p" aria-label="Add">+</button>
+
+<div class="ov" id="fo"><div class="sh"><h2 id="ft"></h2><div id="ff"></div>
+<div class="row"><button id="fc">Cancel</button><button id="fs" class="p">Save</button></div>
+<div class="row" id="fdr" style="display:none"><button id="fd" class="d">Delete this unit</button></div></div></div>
+
+<div class="ov" id="eo"><div class="sh"><h2>Export notes</h2><pre id="ep"></pre>
+<div class="row"><button id="ec">Close</button><button id="ecp">Copy</button><button id="edl" class="p">Save .txt</button></div></div></div>
+<div class="ov" id="mo"><div class="sh"><h2>Yards</h2>
+<label for="mn">Yard name</label><input id="mn" placeholder="e.g. Newark Yard">
+<div class="row"><button id="ma" class="p">Add new yard</button><button id="mr">Rename current</button></div>
+<div class="row"><button id="mc" class="d">Delete ALL units in this yard</button></div>
+<div class="row"><button id="my" class="d">Delete this yard</button></div>
+<div class="row"><button id="mx">Close</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const TYPES={chassis:{n:'Chassis',h:'Chassis',st:false},trailer:{n:'Trailers',h:'Trailers',st:true},reefer:{n:'Reefers',h:'Reefers',st:true,r:true},container:{n:'Containers',h:'Containers',st:true}};
+const KEY='yardInv.v4';const DEF=()=>[{id:1,name:'Dsquare'},{id:2,name:'TFI Lachine'},{id:3,name:'TFI Boucherville'},{id:4,name:'Dollarama Yard'}];let items=[],yards=[],cur=1,tab='chassis',editing=null,uid=0;
+const yn=()=>(yards.find(y=>y.id===cur)||{name:''}).name;const p2=n=>String(n).padStart(2,'0');const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());const stamp=d=>ymd(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items;yards=d.yards;cur=d.cur}else{items=[];yards=DEF();cur=1;save()}}catch(e){items=[];yards=DEF();cur=1}items.forEach(i=>{if(!i.id)i.id=++uid;uid=Math.max(uid,i.id)});yards.forEach(y=>uid=Math.max(uid,y.id))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items,yards,cur}))}catch(e){}}
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function line(i){let p=[];if(i.type==='reefer'){if(i.power)p.push(i.power);if(i.status)p.push(i.status);if(i.temp!=='')p.push(i.temp+'°F');if(i.fuel)p.push('Fuel '+i.fuel)}else if(i.status)p.push(i.status);let s=i.no+(p.length?' — '+p.join(', '):(TYPES[i.type].st?' — Status unlisted':''));if(i.notes)s+=' ('+i.notes+')';return '• '+s}
+function render(){
+$('tabs').innerHTML='';
+const ys=$('yd');ys.innerHTML='';yards.forEach(y=>{const o=document.createElement('option');o.value=y.id;o.textContent=y.name+' ('+items.filter(i=>i.yard===y.id).length+')';if(y.id===cur)o.selected=true;ys.appendChild(o)});
+Object.keys(TYPES).forEach(k=>{const b=document.createElement('button');b.className='tab'+(k===tab?' on':'');const c=items.filter(i=>i.yard===cur&&i.type===k).length;b.innerHTML=TYPES[k].n+' <b>'+c+'</b>';b.onclick=()=>{tab=k;render()};$('tabs').appendChild(b)});
+const q=$('q').value.trim().toLowerCase();const L=$('list');L.innerHTML='';
+const rows=items.filter(i=>i.yard===cur&&i.type===tab&&(!q||line(i).toLowerCase().includes(q)));
+if(!rows.length){L.innerHTML='<div class="emp">Nothing here yet. Tap + to add.</div>';return}
+rows.forEach(i=>{const d=document.createElement('div');d.className='it';
+let subs=[];if(i.type==='reefer'){if(i.temp!=='')subs.push(i.temp+'°F');if(i.fuel)subs.push('Fuel '+i.fuel)}if(i.notes)subs.push(i.notes);
+let tags='';if(i.type==='reefer'&&i.power)tags+='<span class="tg '+i.power+'">'+i.power+'</span> ';
+if(TYPES[i.type].st){const s=i.status||'Unlisted';tags+='<span class="tg '+s+'">'+s+'</span>'}
+const m=document.createElement('div');m.className='m';const n=document.createElement('div');n.className='no';n.textContent=i.no;m.appendChild(n);
+if(subs.length){const s=document.createElement('div');s.className='sub';s.textContent=subs.join(' · ');m.appendChild(s)}
+d.appendChild(m);const t=document.createElement('div');t.innerHTML=tags;t.style.display='flex';t.style.gap='4px';d.appendChild(t);
+d.onclick=()=>openForm(i);L.appendChild(d)})}
+function fld(id,lab,html){return '<label for="'+id+'">'+lab+'</label>'+html}
+function sel(id,opts,v){return '<select id="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'}
+function openForm(i){editing=i||null;const t=i?i.type:tab,T=TYPES[t],v=i||{no:'',status:'',power:'',temp:'',fuel:'',notes:''};
+$('ft').textContent=(i?'Edit ':'Add ')+T.h.replace(/s$/,'');
+let h=fld('f_no',t==='chassis'?'Chassis number':t==='container'?'Container number':t==='reefer'?'Reefer number':'Trailer number','<input id="f_no" autocomplete="off" autocapitalize="characters" value="'+esc(v.no)+'">');
+if(T.r)h+=fld('f_pw','Reefer power',sel('f_pw',[['On','On'],['Off','Off']],v.power||'Off'));
+if(T.st)h+=fld('f_st','Status',sel('f_st',[['Loaded','Loaded'],['Empty','Empty'],['','Unlisted']],v.status));
+if(T.r){h+=fld('f_tp','Set temperature (°F) — if running','<input id="f_tp" type="text" inputmode="decimal" placeholder="e.g. 0, -10, 68" value="'+esc(v.temp)+'">');
+h+=fld('f_fu','Fuel level','<input id="f_fu" list="fl" placeholder="Full, 3/4, 1/2…" value="'+esc(v.fuel)+'"><datalist id="fl"><option>Full<option>3/4<option>1/2<option>1/4<option>Empty</datalist>')}
+h+=fld('f_nt','Notes / location (optional)','<textarea id="f_nt" rows="2">'+esc(v.notes)+'</textarea>');
+$('ff').innerHTML=h;$('fdr').style.display=i?'flex':'none';$('fo').dataset.t=t;$('fo').classList.add('on');if(!i)setTimeout(()=>$('f_no').focus(),50)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+$('fab').onclick=()=>openForm(null);
+$('fc').onclick=()=>$('fo').classList.remove('on');
+$('fs').onclick=()=>{const t=$('fo').dataset.t,T=TYPES[t],no=$('f_no').value.trim();if(!no){toast('Enter a number');return}
+const o={type:t,no,status:T.st?$('f_st').value:'',power:T.r?$('f_pw').value:'',temp:T.r?$('f_tp').value.trim():'',fuel:T.r?$('f_fu').value.trim():'',notes:$('f_nt').value.trim()};
+if(T.r&&o.power==='Off'){o.temp='';}
+if(editing){Object.assign(editing,o)}else{o.id=++uid;o.yard=cur;items.push(o)}
+save();tab=t;$('fo').classList.remove('on');render()};
+$('fd').onclick=()=>{if($('fd').dataset.c!=='1'){$('fd').dataset.c='1';$('fd').textContent='Tap again to confirm delete';setTimeout(()=>{$('fd').dataset.c='';$('fd').textContent='Delete this unit'},3000);return}
+items=items.filter(x=>x!==editing);save();$('fd').dataset.c='';$('fd').textContent='Delete this unit';$('fo').classList.remove('on');render()};
+function notes(){const d=new Date();let o='Yard: '+yn()+'\nDate: '+stamp(d)+'\n';
+Object.keys(TYPES).forEach(k=>{o+='\n'+TYPES[k].h+'\n';items.filter(i=>i.yard===cur&&i.type===k).forEach(i=>o+=line(i)+'\n')});return o}
+$('bx').onclick=()=>{$('ep').textContent=notes();$('eo').classList.add('on')};
+$('ec').onclick=()=>$('eo').classList.remove('on');
+$('ecp').onclick=async()=>{const t=notes();try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('ep'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select & copy the text')}};
+$('edl').onclick=()=>{const f=(yn().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'yard')+'_'+ymd(new Date())+'.txt';const t=notes();
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast('Saved')}catch(e){toast('Save failed — use Copy')}};
+$('q').oninput=render;
+$('yd').onchange=()=>{cur=+$('yd').value;save();render()};
+$('ym').onclick=()=>{$('mn').value='';$('mo').classList.add('on')};
+$('mx').onclick=()=>$('mo').classList.remove('on');
+$('ma').onclick=()=>{const n=$('mn').value.trim();if(!n){toast('Enter a yard name');return}const y={id:++uid,name:n};yards.push(y);cur=y.id;save();$('mo').classList.remove('on');render()};
+$('mr').onclick=()=>{const n=$('mn').value.trim();if(!n){toast('Enter a new name');return}yards.find(y=>y.id===cur).name=n;save();$('mo').classList.remove('on');render()};
+function twice(b,t,fn){b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent=t},3000);return}b.dataset.c='';b.textContent=t;fn()}}
+twice($('mc'),'Delete ALL units in this yard',()=>{items=items.filter(i=>i.yard!==cur);save();$('mo').classList.remove('on');render();toast('All units deleted')});
+twice($('my'),'Delete this yard',()=>{if(yards.length<2){toast('Keep at least one yard');return}items=items.filter(i=>i.yard!==cur);yards=yards.filter(y=>y.id!==cur);cur=yards[0].id;save();$('mo').classList.remove('on');render()});
+load();render();
+</script>
+</body>
+</html>
