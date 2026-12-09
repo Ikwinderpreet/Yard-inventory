@@ -125,4 +125,9 @@ $('ma').onclick=()=>{const n=$('mn').value.trim();if(!n){toast('Enter a yard nam
 $('mr').onclick=()=>{const n=$('mn').value.trim();if(!n){toast('Enter a new name');return}yards.find(y=>y.id===cur).name=n;save();$('mo').classList.remove('on');render()};
 function twice(b,t,fn){b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent=t},3000);return}b.dataset.c='';b.textContent=t;fn()}}
 twice($('mc'),'Delete ALL units in this yard',()=>{items=items.filter(i=>i.yard!==cur);save();$('mo').classList.remove('on');render();toast('All units deleted')});
-twice($('my'),'Delete this yard',()=>{if(yards.length
+twice($('my'),'Delete this yard',()=>{if(yards.length<2){toast('Keep at least one yard');return}items=items.filter(i=>i.yard!==cur);yards=yards.filter(y=>y.id!==cur);cur=yards[0].id;save();$('mo').classList.remove('on');render()});
+load();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
